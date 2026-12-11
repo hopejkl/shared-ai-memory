@@ -7,9 +7,19 @@
 
 ## 一、这个工具为什么存在？填补了什么空白？
 
-在动手做这套方案前，我们先对比了目前 GitHub 上主流的跨 AI 工具：其实“记忆”“Skill 同步”“MCP 管理”在开源社区早有人在做——比如 `claude-mem`、`mem0` 负责自动抓记忆，`vercel-labs/skills`、`dotagents`、`rulesync` 负责同步技能和规则，`cc-switch` 负责切换 MCP 与模型渠道。
+在动手做这套方案前，我们先系统调研了目前开源社区主流的跨 AI 记忆、Skill 同步与 MCP 管理工具。它们各自解决了特定问题，但定位与适用人群差异很大：
 
-**但对大多数非程序员、多角色知识工作者来说，这些工具依然留下四个真实痛点：**
+| 工具类型与代表软件 | 核心做法 | 最适合谁 | 对普通多角色用户的局限 |
+| --- | --- | --- | --- |
+| **后台自动记忆类**（claude-mem、mem0、memU、LongMemory） | 后台监听会话或接入数据库/向量库，自动抓取并压缩历史记忆 | 程序员、重度工程研发或应用开发者 | 黑盒压缩易抓偏重点，隐私与敏感信息难逐条人工把关，常需配环境或后台服务 |
+| **纯文本检索记忆类**（basic-memory、Khoj、qmd） | 以本地文档/Markdown 为正本，通过检索服务或 MCP 接口供 AI 查询 | 偏技术型的本地知识库爱好者 | 只管知识与记忆检索，不管跨工具 Skill 同步、MCP 启停治理及分职业模板 |
+| **规则与 Skill 同步类**（Vercel Skills CLI、Ruler、Rulesync、dotagents） | 用命令行将规则或 `SKILL.md` 分发、软链接到多款编程助手 | 在多款代码编辑器间切换的工程师 | 全程围绕代码仓库与命令行设计，不含个人长期记忆体系与非程序员模板 |
+| **MCP 与渠道管理面板**（CC Switch、MCPHub、MCPM） | 用桌面面板或网关集中切换模型渠道、管理 MCP 与插件开关 | 频繁切 API 和调试多路 MCP 的开发者 | 侧重工具面板开关，不含个人记忆治理，对国内客户端及档案脱敏无专门设计 |
+| **同忆（Shared AI Memory，本方案）** | 纯文本文件夹 + `inbox.md` 人工审核闸门 + 5 套职业模板 + 可选 Skill 映射与脱敏 MCP 同步 | **教师、学生、创作者、职场顾问及追求轻量可控的开发者** | 不做海量原始聊天的全自动黑盒向量检索（主打“小而精、稳而透明可控”） |
+
+*(注：如果你有上述专业开发需求，可直接翻到本文末尾的「附录：同类开源工具导航」点击直达各软件主页。)*
+
+**可以看到，对大多数非程序员和多角色知识工作者来说，现有工具仍留下四个真实痛点：**
 
 1. **几乎只服务程序员**：现有开源工具大多假设用户熟悉命令行、代码工程目录甚至数据库配置，老师、学生、创作者和职场人根本难以上手。
 2. **各管各的，换机依然断层**：记忆、Skill、MCP 分散在不同软件里；一旦换电脑、换账号或重装客户端，磨合好的习惯和配置还是很难完整带走。
@@ -244,3 +254,45 @@
 - **作者**：李平（Ping Li，GitHub: `@hopejkl`）
 - **开源模板与进阶脚本仓库**：https://github.com/hopejkl/shared-ai-memory
 - **使用与转载说明**：本教程与配套模板基于 MIT / CC BY 4.0 协议开源，欢迎免费使用、改编与分享；转载或二次分发请保留原作者署名与 GitHub 仓库出处。
+
+---
+
+## 十一、附录：跨 AI 记忆、Skill 与 MCP 开源工具导航（按需直达）
+
+如果你的使用场景超出“轻量纯文本共享底座”（例如需要全自动后台会话录制、重型图谱记忆引擎或开发者专用 GUI 面板），可以按需求点击下方软件名称直达对应开源主页：
+
+### 1. 跨 AI 记忆与个人知识引擎（Memory Layer）
+- [claude-mem](https://github.com/thedotmack/claude-mem)：通过生命周期 Hooks 自动记录每次编程会话，后台用 AI 压缩存入 SQLite + Chroma，并跨会话注入上下文（支持 Claude Code、Codex、Gemini CLI 等）。
+- [mem0](https://github.com/mem0ai/mem0)：面向 AI 应用与智能体的通用动态记忆基础设施（向量 + 图谱，配套有本地 OpenMemory MCP）。
+- [memU](https://github.com/NevaMind-AI/memU)：面向常驻智能体的三层文件树记忆系统，支持定时从会话历史中自动提炼可复用的 Markdown 技能。
+- [basic-memory](https://github.com/basicmachines-co/basic-memory)：坚持以本地纯 Markdown 文件为唯一正本，通过 MCP 服务供 AI 读写与本地索引检索。
+- [LongMemory](https://github.com/CaviraOSS/LongMemory)：基于本地 SQLite 的认知记忆引擎，强调内容不可变、来源溯源、时序真实性与项目/技能治理。
+- [Letta (MemGPT)](https://github.com/letta-ai/letta)：源于 MemGPT 论文的有状态智能体运行时平台，采用类操作系统的分层上下文分页管理。
+- [Graphiti (Zep)](https://github.com/getzep/graphiti)：为 AI Agent 构建实时时序知识图谱，适合追踪复杂实体与事实随时间演变的关联。
+- [Khoj](https://github.com/khoj-ai/khoj)：可自托管的个人 AI 第二大脑，支持连接本地文档与网页问答、自动化任务与自定义智能体。
+- [qmd](https://github.com/tobi/qmd)：纯本地运行的文档、知识库与会议记录轻量命令行搜索引擎。
+- [Trail-Code](https://github.com/trailhq/Trail-Code)：面向软件研发团队的共享记忆工具，让团队内多款编程 Agent 共享代码地图与历史工程决策。
+- [holaOS](https://github.com/holaboss-ai/holaOS)：本地优先的企业级智能体工作区，连接百余种常用集成、MCP、本地文件与共享记忆。
+- [shared-agent-memory](https://github.com/dan-calin/shared-agent-memory)：通过单一本地 MCP 服务让多款编程助手共用同一个项目记忆文件夹的轻量工具。
+
+### 2. 跨工具 Skill 与规则同步（Skills & Rules Sync）
+- [Vercel Skills CLI (`npx skills`)](https://github.com/vercel-labs/skills)：开放 Agent Skills 生态的命令行包管理器与技能发现工具，支持向 75+ 款编程工具安装与同步技能。
+- [Anthropic Official Skills](https://github.com/anthropics/skills)：Anthropic 官方开源的 Agent Skills 公共技能仓库。
+- [awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills)：社区维护的 1000+ 跨工具 Agent 技能精选合集（兼容 Claude Code、Codex、Gemini CLI、Cursor 等）。
+- [Ruler](https://github.com/intellectronica/ruler)：集中编写一份指令规则，自动编译分发成各款编程助手原生规则格式。
+- [Rulesync](https://github.com/dyoshikawa/rulesync)：支持多款 AI 开发工具的规则、命令、忽略文件、子智能体、Skill 与 MCP 统一导入和生成工具。
+- [dotagents (iannuttall)](https://github.com/iannuttall/dotagents)：以单一 `.agents` 目录为正本，通过符号链接自动挂载到 Claude、Codex、Cursor、Gemini 等客户端。
+- [dotagents (Sentry)](https://github.com/getsentry/dotagents)：用一份 `agents.toml` 声明团队级 Skills、MCP、Hooks 与插件并自动同步到各主流编程工具。
+
+### 3. 统一 MCP 管理、同步与网关（MCP Manager & Gateway）
+- [CC Switch](https://github.com/farion1231/cc-switch)（及命令行版 [cc-switch-cli](https://github.com/SaladDay/cc-switch-cli)）：跨平台桌面一体化图形管理器，免手改 JSON/TOML，集中切换 API 渠道并管理 MCP、Skills 与系统提示词。
+- [MCPHub](https://github.com/samanhappy/mcphub)：自托管 MCP 网关与控制面板，集中连接、控制与编排多个 MCP 服务。
+- [MCPM (`mcpm.sh`)](https://github.com/pathintegral-institute/mcpm.sh)：跨平台、跨客户端的 CLI MCP 包管理器，支持服务搜索、Profile 分组与路由。
+- [mcp-proxy](https://github.com/tbxark/mcp-proxy) / [1MCP Agent](https://github.com/1mcp-app/agent)：把多个 MCP 服务聚合成单一 HTTP/统一入口的轻量代理网关。
+- [dsh-armory（军械库）](https://github.com/2026heshao/dsh-armory)：面向 DeepSeek Harness 的 MCP、技能与专家市场一体化管理面板。
+- [mcp-sync](https://github.com/ztripez/mcp-sync)：面向多客户端开发者的轻量 MCP 配置同步命令行工具。
+- [Official MCP Servers](https://github.com/modelcontextprotocol/servers) / [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers)：MCP 官方参考服务实现与社区 MCP 服务大全。
+
+### 4. 开放标准与学术文献追踪（Standards & Surveys）
+- [AGENTS.md 开放规范](https://github.com/agentsmd/agents.md) / [Agent Skills (`SKILL.md`) 开放规范](https://github.com/agentskills/agentskills)：由 Linux 基金会 Agentic AI Foundation (AAIF) 托管的跨智能体工作区规则与技能标准。
+- [Agent-Memory-Paper-List](https://github.com/Shichun-Liu/Agent-Memory-Paper-List)：综述论文 *Memory in the Age of AI Agents: A Survey* 配套的智能体记忆领域论文持续更新清单。
