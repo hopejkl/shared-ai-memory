@@ -1,4 +1,4 @@
-# shared-ai-memory（跨 AI Agent 共享记忆库空白模板）
+# 同忆（Shared AI Memory）：跨 AI 共享记忆、Skill 与 MCP 底座
 
 让本机上的多个 AI Agent（**Antigravity、Codex、WorkBuddy、Claude Code、Cursor、Trae** 等）共享同一份长期记忆——**不管切换哪个文件夹、换用哪个 AI 工具、更换哪个账号或新电脑，记忆都不会丢失。**
 
@@ -118,4 +118,4 @@
   - 文档教程与记忆库模板同时支持 **CC BY 4.0（知识共享-署名 4.0 国际许可协议）**。
   - 欢迎自由使用、修改与分享；**转载、改编或二次分发时，请保留原作者署名（李平 / Ping Li / @hopejkl）与本仓库链接**。
 - **学术与文章引用**：可点击本仓库页面右上角 **Cite this repository** 一键复制 APA / BibTeX 引文，或直接引用：
-  > Li, P. (李平, @hopejkl). (2026). *shared-ai-memory: Cross-AI Shared Memory, Skills & Unified MCP Templates* (Version 1.1.0) [Computer software]. GitHub. https://github.com/hopejkl/shared-ai-memory
+  > Li, P. (李平, @hopejkl). (2026). *同忆 (Shared AI Memory): Cross-AI Shared Memory, Skills & Unified MCP Templates* (Version 1.1.0) [Computer software]. GitHub. https://github.com/hopejkl/shared-ai-memory
