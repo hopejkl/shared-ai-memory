@@ -1,0 +1,27 @@
+{
+  "servers": {
+    "zotero-agent": {
+      "enabled": true,
+      "description": "Zotero 本地文献库（示例）",
+      "workbuddyType": "stdio",
+      "command": "node",
+      "args": [
+        "C:/你的路径/zotero-agent-mcp/zotero-agent-mcp.mjs"
+      ],
+      "env": {
+        "ZOTERO_AGENT_URL": "${ZOTERO_AGENT_URL}",
+        "ZOTERO_AGENT_TOKEN": "${ZOTERO_AGENT_TOKEN}"
+      },
+      "startup_timeout_sec": 20
+    },
+    "example-http-mcp": {
+      "enabled": false,
+      "description": "远程 HTTP MCP 示例（默认关闭，需要时用 -Enable 开启）",
+      "workbuddyType": "streamable-http",
+      "url": "https://example.com/mcp",
+      "headers": {
+        "X-MCP-Key": "${EXAMPLE_MCP_KEY}"
+      }
+    }
+  }
+}
