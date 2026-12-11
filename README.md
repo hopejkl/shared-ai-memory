@@ -27,6 +27,7 @@
 | `职场与专业顾问版-AI-Memory/` | 适合译者/编辑/律师/咨询顾问、产品/运营/创业者及行政办公（术语红线、汇报与公文模板、表格 SOP） |
 | `各工具接入配置示例/` | Antigravity、Codex、WorkBuddy、Claude Code、Cursor、Trae、Windsurf 及 VS Code 插件接入说明 |
 | `飞书分享教程_零基础3分钟搭建跨AI共享记忆库.md` | 可直接复制到飞书文档的保姆级教程（含「一键搭建提示词」与 FAQ） |
+| `进阶-共享Skill与统一MCP/` | 跨工具共享 Skill 与脱敏 MCP 一键同步脚本、示例总清单及换电脑恢复脚本 |
 
 ---
 
@@ -105,3 +106,16 @@
 - **工程师使用提示**：某个具体代码仓库的团队架构与规范，仍放在该项目目录的 `AGENTS.md` / `CLAUDE.md` 中；本库专门沉淀你的跨项目个人习惯、踩坑排错和通用流程，严禁写入公司专有业务源码、内部地址、密钥或客户数据。
 - **网页版 ChatGPT / 豆包 / DeepSeek 等纯云端聊天窗**：无法直接读取你本机硬盘上的文件夹，因此**不能自动共享**这套本地记忆库；日常需要在多工具间共享长期记忆时，请使用电脑上的本机 AI Agent。
 - **与自增长知识库的关系**：如果你同时在 Obsidian 维护大量文献笔记、读书卡片或资料库，建议**单独另建一个知识库文件夹**，只在共享记忆 `AGENTS.md` 里留一行路径指引即可，保持共享记忆本身“小而精、稳而安全”。
+
+---
+
+## 作者署名、开源协议与引用说明
+
+- **作者**：李平（Ping Li，GitHub: [@hopejkl](https://github.com/hopejkl)）
+- **开源仓库**：https://github.com/hopejkl/shared-ai-memory
+- **开源协议**：
+  - 代码与自动化脚本采用 [MIT License](LICENSE)；
+  - 文档教程与记忆库模板同时支持 **CC BY 4.0（知识共享-署名 4.0 国际许可协议）**。
+  - 欢迎自由使用、修改与分享；**转载、改编或二次分发时，请保留原作者署名（李平 / Ping Li / @hopejkl）与本仓库链接**。
+- **学术与文章引用**：可点击本仓库页面右上角 **Cite this repository** 一键复制 APA / BibTeX 引文，或直接引用：
+  > Li, P. (李平, @hopejkl). (2026). *shared-ai-memory: Cross-AI Shared Memory, Skills & Unified MCP Templates* (Version 1.1.0) [Computer software]. GitHub. https://github.com/hopejkl/shared-ai-memory

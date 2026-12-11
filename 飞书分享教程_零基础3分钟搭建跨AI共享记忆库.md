@@ -234,3 +234,11 @@
 4. 在 D:\AI-Memory\ 根目录生成 setup-machine.ps1，方便以后换电脑一键恢复。
 5. 全部在本地测试、脱敏检查通过后，先给我看改动摘要，我确认后再提交推送 GitHub。
 ```
+
+---
+
+## 十、作者署名与开源引用
+
+- **作者**：李平（Ping Li，GitHub: `@hopejkl`）
+- **开源模板与进阶脚本仓库**：https://github.com/hopejkl/shared-ai-memory
+- **使用与转载说明**：本教程与配套模板基于 MIT / CC BY 4.0 协议开源，欢迎免费使用、改编与分享；转载或二次分发请保留原作者署名与 GitHub 仓库出处。
