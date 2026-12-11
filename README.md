@@ -1,4 +1,5 @@
-# 同忆（Shared AI Memory）：跨 AI 共享记忆、Skill 与 MCP 底座
+# 同忆（Shared AI Memory）
+——跨 AI 共享记忆、Skill 与 MCP 底座
 
 让本机上的多个 AI Agent（**Antigravity、Codex、WorkBuddy、Claude Code、Cursor、Trae** 等）共享同一份长期记忆——**不管切换哪个文件夹、换用哪个 AI 工具、更换哪个账号或新电脑，记忆都不会丢失。**
 
