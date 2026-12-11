@@ -1,0 +1,10 @@
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/
+*.tmp
+.DS_Store
+Thumbs.db
+AI-Memory-Private/
+.env
+*.pem
+*.key

@@ -4,12 +4,14 @@
 
 > **⚠️ 重要提示**：如果你电脑上原本已经有这个文件且里面写过内容，请把对应示例文件里的段落**追加到原文件末尾**，不要直接覆盖原文件！
 
-| AI 工具 | Windows 全局文件路径 | macOS / Linux 全局文件路径 | 参考示例文件 |
+| AI 工具 | Windows 全局文件路径 / 设置入口 | macOS / Linux 全局文件路径 / 设置入口 | 参考示例文件 |
 |---|---|---|---|
 | **Antigravity** | `C:\Users\<用户名>\.gemini\GEMINI.md` | `~/.gemini/GEMINI.md` | `antigravity-GEMINI.md` |
 | **Codex**（桌面端 / CLI） | `C:\Users\<用户名>\.codex\AGENTS.md` | `~/.codex/AGENTS.md` | `codex-AGENTS.md` |
 | **WorkBuddy 桌面端** | `C:\Users\<用户名>\.workbuddy\USER.md` | `~/.workbuddy/USER.md` | `workbuddy-USER.md` |
 | **Claude Code** | `C:\Users\<用户名>\.claude\CLAUDE.md` | `~/.claude/CLAUDE.md` | `claude-code-CLAUDE.md` |
+| **Cursor / Trae / Windsurf** | 软件设置 → `Rules` → `User Rules / Global Rules` | 同左（软件内设置入口） | `cursor-trae-vscode-通用规则.md` |
+| **VS Code + AI 插件**（Cline / Copilot 等） | 对应 AI 插件设置 → `Custom Instructions / Global Rules` | 同左（插件设置入口） | `cursor-trae-vscode-通用规则.md` |
 
 ## 使用小提醒
 
