@@ -8,3 +8,11 @@ AI-Memory-Private/
 .env
 *.pem
 *.key
+.env.*
+!.env.example
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.log
+*.bak-*

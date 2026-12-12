@@ -5,3 +5,14 @@
 .DS_Store
 Thumbs.db
 AI-Memory-Private/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.log
+*.bak-*

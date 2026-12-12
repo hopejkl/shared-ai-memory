@@ -2,6 +2,7 @@
   [string[]]$Enable = @(),
   [string[]]$Disable = @(),
   [switch]$Status,
+  [switch]$DryRun,
   [string]$RegistryPath = (Join-Path $PSScriptRoot 'mcp-registry.json'),
   [string]$SecretsPath = 'D:\AI-Memory-Private\mcp-secrets.json',
   [string]$UserProfileRoot = $env:USERPROFILE
@@ -19,6 +20,10 @@ function Write-Utf8NoBom([string]$Path, [string]$Content) {
 }
 
 function Write-ConfigWithBackup([string]$Path, [string]$Content) {
+  if ($DryRun) {
+    Write-Output "[DryRun] 将写入: $Path"
+    return
+  }
   if (Test-Path -LiteralPath $Path) {
     $current = [System.IO.File]::ReadAllText($Path, $utf8NoBom)
     if ($current -eq $Content) {
@@ -33,8 +38,16 @@ function Write-ConfigWithBackup([string]$Path, [string]$Content) {
   Write-Utf8NoBom $Path $Content
 }
 
+$usingExampleRegistry = $false
 if (-not (Test-Path -LiteralPath $RegistryPath)) {
-  throw "找不到 MCP 总清单: $RegistryPath"
+  $exampleRegistryPath = Join-Path $PSScriptRoot 'mcp-registry.example.json'
+  if (Test-Path -LiteralPath $exampleRegistryPath) {
+    Write-Warning "未找到 MCP 总清单 $RegistryPath，改用示例清单。正式使用前请复制并填写自己的 mcp-registry.json。"
+    $RegistryPath = $exampleRegistryPath
+    $usingExampleRegistry = $true
+  } else {
+    throw "找不到 MCP 总清单: $RegistryPath"
+  }
 }
 
 $registry = [System.IO.File]::ReadAllText($RegistryPath, $utf8NoBom) | ConvertFrom-Json
@@ -65,15 +78,26 @@ foreach ($name in $Disable) {
   Write-Output "[关闭] $name"
 }
 if ($changedRegistry) {
-  Write-Utf8NoBom $RegistryPath (($registry | ConvertTo-Json -Depth 10) + "`r`n")
+  if ($usingExampleRegistry -and -not $DryRun) {
+    throw "当前使用的是示例 MCP 清单，不能直接修改。请先复制为 mcp-registry.json 后再执行 -Enable 或 -Disable。"
+  }
+  if ($DryRun) {
+    Write-Output "[DryRun] 将更新 MCP 总清单: $RegistryPath"
+  } else {
+    Write-Utf8NoBom $RegistryPath (($registry | ConvertTo-Json -Depth 10) + "`r`n")
+  }
 }
 
 if ($Status) {
   Write-Output "=== 共享 MCP 状态清单 ($RegistryPath) ==="
   foreach ($prop in $registry.servers.PSObject.Properties) {
     $s = $prop.Value
-    $targets = @($s.enabled_for)
-    $state = if ($targets.Count -gt 0) { 'ON: ' + ($targets -join ',') } else { 'OFF (备用)' }
+    if ($s.PSObject.Properties['enabled_for']) {
+      $targets = @($s.enabled_for | Where-Object { $_ })
+      $state = if ($targets.Count -gt 0) { 'ON: ' + ($targets -join ',') } else { 'OFF (备用)' }
+    } else {
+      $state = if ([bool]$s.enabled) { 'ON (default)' } else { 'OFF (备用)' }
+    }
     Write-Output ("  {0,-22} | {1} | {2}" -f $prop.Name, $state, $s.description)
   }
   exit 0
@@ -90,7 +114,7 @@ if (Test-Path -LiteralPath $SecretsPath) {
   Write-Warning "未找到本机密钥文件 $SecretsPath ，含占位符的密钥将保持原样。可参考 mcp-secrets.example.json 创建。"
 }
 
-function Resolve-Placeholders([string]$Text) {
+function Resolve-Placeholders([string]$Text, [switch]$AllowUnresolved) {
   if ([string]::IsNullOrEmpty($Text)) { return $Text }
   $result = $Text
   foreach ($kv in $secrets.GetEnumerator()) {
@@ -99,7 +123,7 @@ function Resolve-Placeholders([string]$Text) {
       $result = $result.Replace($placeholder, $kv.Value)
     }
   }
-  if ($result -match '\$\{[A-Za-z0-9_]+\}') {
+  if (-not $AllowUnresolved -and $result -match '\$\{[A-Za-z0-9_]+\}') {
     throw "存在未解析的密钥占位符。请先补全 $SecretsPath 后再同步。"
   }
   return $result
@@ -111,7 +135,7 @@ function Test-AvailableFor($Server, [string]$Tool) {
 }
 
 function Test-EnabledFor($Server, [string]$Tool) {
-  if ($Server.enabled_for) { return @($Server.enabled_for) -contains $Tool }
+  if ($Server.PSObject.Properties['enabled_for']) { return @($Server.enabled_for) -contains $Tool }
   return [bool]$Server.enabled
 }
 
@@ -144,24 +168,26 @@ foreach ($prop in $registry.servers.PSObject.Properties) {
   $wbEnabled = $wbAvailable -and (Test-EnabledFor $s 'workbuddy')
   $claudeEnabled = $claudeAvailable -and (Test-EnabledFor $s 'claude')
   $codexEnabled = $codexAvailable -and (Test-EnabledFor $s 'codex')
+  $requiresSecrets = $agyEnabled -or $wbEnabled -or $claudeEnabled -or $codexEnabled
 
   # 解析字段中的密钥占位符
-  $cmd = Resolve-Placeholders ([string]$s.command)
-  $url = Resolve-Placeholders ([string]$s.url)
+  $allowUnresolved = -not $requiresSecrets
+  $cmd = Resolve-Placeholders ([string]$s.command) -AllowUnresolved:$allowUnresolved
+  $url = Resolve-Placeholders ([string]$s.url) -AllowUnresolved:$allowUnresolved
   $argsList = @()
   if ($s.args) {
-    foreach ($a in $s.args) { $argsList += (Resolve-Placeholders ([string]$a)) }
+    foreach ($a in $s.args) { $argsList += (Resolve-Placeholders ([string]$a) -AllowUnresolved:$allowUnresolved) }
   }
   $envMap = [ordered]@{}
   if ($s.env) {
     foreach ($ep in $s.env.PSObject.Properties) {
-      $envMap[$ep.Name] = Resolve-Placeholders ([string]$ep.Value)
+      $envMap[$ep.Name] = Resolve-Placeholders ([string]$ep.Value) -AllowUnresolved:$allowUnresolved
     }
   }
   $hdrMap = [ordered]@{}
   if ($s.headers) {
     foreach ($hp in $s.headers.PSObject.Properties) {
-      $hdrMap[$hp.Name] = Resolve-Placeholders ([string]$hp.Value)
+      $hdrMap[$hp.Name] = Resolve-Placeholders ([string]$hp.Value) -AllowUnresolved:$allowUnresolved
     }
   }
 
@@ -232,16 +258,36 @@ foreach ($prop in $registry.servers.PSObject.Properties) {
   }
 }
 
+function Merge-McpJsonConfig([string]$Path, [System.Collections.IDictionary]$Managed, [string[]]$ManagedNames) {
+  if (Test-Path -LiteralPath $Path) {
+    $obj = [System.IO.File]::ReadAllText($Path, $utf8NoBom) | ConvertFrom-Json
+  } else {
+    $obj = [pscustomobject]@{}
+  }
+  if (-not $obj.PSObject.Properties['mcpServers']) {
+    $obj | Add-Member -NotePropertyName 'mcpServers' -NotePropertyValue ([pscustomobject]@{})
+  }
+  foreach ($managedName in $ManagedNames) {
+    if ($obj.mcpServers.PSObject.Properties[$managedName]) {
+      $obj.mcpServers.PSObject.Properties.Remove($managedName)
+    }
+  }
+  foreach ($managedName in $Managed.Keys) {
+    $obj.mcpServers | Add-Member -NotePropertyName $managedName -NotePropertyValue $Managed[$managedName] -Force
+  }
+  return $obj
+}
+
 # 4. 写入 Antigravity (~/.gemini/config/mcp_config.json)
 $agyPath = Join-Path $UserProfileRoot '.gemini\config\mcp_config.json'
-$agyObj = [ordered]@{ mcpServers = $agyServers }
+$agyObj = Merge-McpJsonConfig $agyPath $agyServers $managedNames
 Write-ConfigWithBackup $agyPath (($agyObj | ConvertTo-Json -Depth 10) + "`r`n")
 Write-Output "已同步 Antigravity: $agyPath (启用 $($agyServers.Count) 个)"
 
 # 5. 写入 WorkBuddy (~/.workbuddy/mcp.json)
 $wbPath = Join-Path $UserProfileRoot '.workbuddy\mcp.json'
 if (Test-Path -LiteralPath (Split-Path -Parent $wbPath)) {
-  $wbObj = [ordered]@{ mcpServers = $wbServers }
+  $wbObj = Merge-McpJsonConfig $wbPath $wbServers $managedNames
   Write-ConfigWithBackup $wbPath (($wbObj | ConvertTo-Json -Depth 10) + "`r`n")
   $wbEnabledCount = @($wbServers.GetEnumerator() | Where-Object { -not $_.Value.disabled }).Count
   Write-Output "已同步 WorkBuddy  : $wbPath (共 $($wbServers.Count) 个，启用 $wbEnabledCount 个，备用 $($wbServers.Count - $wbEnabledCount) 个)"
@@ -250,12 +296,7 @@ if (Test-Path -LiteralPath (Split-Path -Parent $wbPath)) {
 # 6. 写入 Claude (~/.claude.json，保留原有全部其它字段)
 $claudePath = Join-Path $UserProfileRoot '.claude.json'
 if (Test-Path -LiteralPath $claudePath) {
-  $claudeObj = [System.IO.File]::ReadAllText($claudePath, $utf8NoBom) | ConvertFrom-Json
-  if ($claudeObj.PSObject.Properties['mcpServers']) {
-    $claudeObj.mcpServers = $claudeServers
-  } else {
-    $claudeObj | Add-Member -NotePropertyName 'mcpServers' -NotePropertyValue $claudeServers
-  }
+  $claudeObj = Merge-McpJsonConfig $claudePath $claudeServers $managedNames
   Write-ConfigWithBackup $claudePath (($claudeObj | ConvertTo-Json -Depth 20) + "`r`n")
   Write-Output "已同步 Claude     : $claudePath (启用 $($claudeServers.Count) 个)"
 }
